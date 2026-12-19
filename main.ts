@@ -75,6 +75,11 @@ function main(): void {
   const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   const sourcePath = resolve(join(sourceDir, BOUNTY_FILE));
   const raw = readFileSync(sourcePath);
+  // The gate caps BOUNTY.json at 16384 bytes; refuse locally past that
+  // instead of letting the house refuse the whole entry for it.
+  if (raw.byteLength > 16384) {
+    refuse(`${BOUNTY_FILE} is ${raw.byteLength} bytes, over the 16384 cap`);
+  }
   const named = validate(raw);
   mkdirSync(outputDir, { recursive: true });
   const targetPath = join(outputDir, BOUNTY_FILE);
